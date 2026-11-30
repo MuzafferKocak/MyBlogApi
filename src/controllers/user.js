@@ -68,11 +68,10 @@ module.exports = {
       const accessToken = jwt.sign(data.toJSON(), process.env.ACCESS_KEY, {
         expiresIn: "30m",
       });
-      const refreshToken = jwt.sign(
-        { _id: data._id, password: data.password },
-        process.env.REFRESH_KEY,
-        { expiresIn: "3d" }
-      );
+      //* Nur die ID, wie beim Login (Refresh liest "id")
+      const refreshToken = jwt.sign({ id: data._id }, process.env.REFRESH_KEY, {
+        expiresIn: "3d",
+      });
 
       //*Mail
       await sendWelcomeEmail(data.email, data.username);
