@@ -50,7 +50,17 @@ const UserSchema = new mongoose.Schema(
       default: false,
     },
   },
-  { collection: "users", timestamps: true }
+  {
+    collection: "users",
+    timestamps: true,
+    //* Passwort-Hash nie nach außen schicken (Antworten und JWT-Inhalt)
+    toJSON: {
+      transform: (doc, ret) => {
+        delete ret.password;
+        return ret;
+      },
+    },
+  }
 );
 
 //* Pre-save hook for validation and password encryption

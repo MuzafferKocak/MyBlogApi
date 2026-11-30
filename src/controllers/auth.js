@@ -81,7 +81,7 @@ module.exports = {
         },
         user,
       });
-    } catch {
+    } catch (error) {
       res.status(500).send({
         error: true,
         message: error.message || "An unexpected error occurred.",
