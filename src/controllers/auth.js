@@ -82,9 +82,11 @@ module.exports = {
         user,
       });
     } catch (error) {
+      //* Details nur ins Server-Log, der Browser bekommt eine allgemeine Meldung
+      console.log(error);
       res.status(500).send({
         error: true,
-        message: error.message || "An unexpected error occurred.",
+        message: "Login failed. Please try again.",
       });
     }
   },
