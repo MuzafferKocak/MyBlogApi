@@ -1,3 +1,5 @@
+> **Umgezogen:** Dieses Projekt wird jetzt im Monorepo **[blog-app](https://github.com/MuzafferKocak/blog-app)** weitergeführt (Ordner [`backend/`](https://github.com/MuzafferKocak/blog-app/tree/main/backend)). Dieses Repository ist archiviert.
+
 ## Blog API
 
 ## Einleitung
