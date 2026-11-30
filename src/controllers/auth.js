@@ -61,11 +61,11 @@ module.exports = {
       }
 
       //* JWT Access Token
-      const accessToken = jwt.sign(
-        { id: user._id, username: user.username },
-        process.env.ACCESS_KEY,
-        { expiresIn: "30m" }
-      );
+      //* Ganzer Benutzer (ohne Passwort, siehe toJSON im Modell),
+      //* weil die Rechte-Prüfung _id und isAdmin braucht
+      const accessToken = jwt.sign(user.toJSON(), process.env.ACCESS_KEY, {
+        expiresIn: "30m",
+      });
 
       //* JWT Refresh Token
       const refreshToken = jwt.sign({ id: user._id }, process.env.REFRESH_KEY, {
@@ -117,9 +117,10 @@ module.exports = {
 
       const jwtData = jwt.verify(refreshToken, process.env.REFRESH_KEY);
 
-      const { id, password } = jwtData;
+      //* Der Refresh-Token enthält nur die Benutzer-ID (kein Passwort)
+      const { id } = jwtData;
 
-      if (!id || !password) {
+      if (!id) {
         return res.status(401).send({
           error: true,
           message: "Invalid token payload.",
@@ -128,10 +129,10 @@ module.exports = {
 
       const user = await User.findOne({ _id: id });
 
-      if (!user || user.password !== password) {
+      if (!user) {
         return res.status(401).send({
           error: true,
-          message: "Invalid user credentials.",
+          message: "User not found.",
         });
       }
 
@@ -153,6 +154,14 @@ module.exports = {
         },
       });
     } catch (error) {
+      //* Abgelaufener oder kaputter Refresh-Token: nicht angemeldet (401)
+      if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError") {
+        return res.status(401).send({
+          error: true,
+          message: "Refresh token is invalid or expired. Please log in again.",
+        });
+      }
+
       //* Details nur ins Server-Log, der Browser bekommt eine allgemeine Meldung
       console.log(error);
       return res.status(500).send({
